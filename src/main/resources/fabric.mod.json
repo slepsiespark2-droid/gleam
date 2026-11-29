@@ -20,7 +20,6 @@
 		]
 	},
 	"mixins": [
-		"gleam.mixins.json",
 		{
 			"config": "gleam.client.mixins.json",
 			"environment": "client"

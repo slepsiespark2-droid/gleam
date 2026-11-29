@@ -38,8 +38,8 @@ public class TitleScreenMixin {
    }
 
    private void gleam$drawBackground(class_332 graphics) {
-      int screenW = ((class_442)this).field_22789;
-      int screenH = ((class_442)this).field_22790;
+      int screenW = ((class_442)(Object)this).field_22789;
+      int screenH = ((class_442)(Object)this).field_22790;
       float screenAspect = (float)screenW / (float)Math.max(1, screenH);
       float textureAspect = 1.78125F;
       int drawW = screenW;
