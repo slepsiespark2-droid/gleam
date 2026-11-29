@@ -1,0 +1,15 @@
+{
+  "name": "Gleam (Fabric 1.21, Java 21)",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installGradle": true,
+      "gradleVersion": "9.4.1"
+    }
+  },
+  "postCreateCommand": "gradle wrapper --gradle-version 9.4.1",
+  "customizations": {
+    "vscode": { "extensions": ["vscjava.vscode-java-pack", "vscjava.vscode-gradle"] }
+  }
+}

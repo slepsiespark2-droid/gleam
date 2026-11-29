@@ -1,0 +1,9 @@
+{
+  "key.categories.gleam": "Gleam",
+  "key.gleam.open_gui": "Open ClickGUI",
+  "key.gleam.toggle_aim_assist": "Toggle Aim Assist",
+  "key.gleam.toggle_triggerbot": "Toggle TriggerBot",
+  "key.gleam.toggle_velocity": "Toggle Velocity",
+  "key.gleam.toggle_autocrystal": "Toggle AutoCrystal",
+  "key.gleam.toggle_backtrack": "Toggle Backtrack"
+}

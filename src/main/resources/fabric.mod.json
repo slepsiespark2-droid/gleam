@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "gleam",
+	"version": "1.0.0",
+	"name": "Gleam Client",
+	"description": "A Fabric 1.21 client mod with AimAssist combat module and per-module config system.",
+	"authors": [
+		"Coderop"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/gleam/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.gleam.GleamMod"
+		],
+		"client": [
+			"com.gleam.client.GleamClient"
+		]
+	},
+	"mixins": [
+		"gleam.mixins.json",
+		{
+			"config": "gleam.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~1.21",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

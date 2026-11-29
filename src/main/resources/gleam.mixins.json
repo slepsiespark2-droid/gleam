@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.gleam.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"GleamMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
