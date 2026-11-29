@@ -4,9 +4,7 @@ import com.gleam.client.module.Module;
 import com.gleam.client.module.ModuleCategory;
 import com.gleam.client.module.setting.BoolSetting;
 import com.gleam.client.module.setting.NumberSetting;
-import com.google.gson.JsonObject;
 import java.util.Locale;
-import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1297;
@@ -28,7 +26,8 @@ public class AimAssistModule extends Module {
 
    private final NumberSetting fov = add(new NumberSetting("FOV", 90.0F, 1.0F, 360.0F));
    private final NumberSetting aimReach = add(new NumberSetting("Reach", 6.0F, 1.0F, 20.0F));
-   private final BoolSetting smoothAim = add(new BoolSetting("Smooth Aim", true));
+   // Always on and hidden: not registered with add(), so it is not shown in the GUI or saved in configs.
+   private final BoolSetting smoothAim = new BoolSetting("Smooth Aim", true);
    private final NumberSetting speedYaw = add(new NumberSetting("Speed Yaw", 45.0F, 5.0F, 100.0F));
    private final NumberSetting speedPitch = add(new NumberSetting("Speed Pitch", 45.0F, 5.0F, 100.0F));
    private final BoolSetting aimHorizontal = add(new BoolSetting("Horizontal", true));
@@ -43,9 +42,7 @@ public class AimAssistModule extends Module {
    private final BoolSetting onlyOnClick = add(new BoolSetting("Only On Click", false));
    private final BoolSetting onlyOnSword = add(new BoolSetting("Only On Sword", false));
    private final BoolSetting ignoreTeam = add(new BoolSetting("Ignore Team", false));
-   // Not shown in the GUI (config-file only, like the original).
-   private float complimentYaw = 15.0F;
-   private float complimentPitch = 15.0F;
+   private long lastFrameNanos = 0L;
    private volatile boolean aimActive = false;
    private volatile class_1297 lockedTarget = null;
 
@@ -81,6 +78,7 @@ public class AimAssistModule extends Module {
    private void reset() {
       this.aimActive = false;
       this.lockedTarget = null;
+      this.lastFrameNanos = 0L;
    }
 
    /** Called every rendered frame by GameRendererMixin. */
@@ -88,9 +86,16 @@ public class AimAssistModule extends Module {
       if (this.isEnabled() && this.aimActive && this.lockedTarget != null) {
          class_310 mc = class_310.method_1551();
          if (mc.field_1724 != null && mc.field_1755 == null) {
-            this.aimAtEntity(mc, this.lockedTarget, partialTick);
+            long now = System.nanoTime();
+            // Real frame time, so turning speed does not depend on FPS (first frame assumes 60 FPS).
+            float dt = this.lastFrameNanos == 0L ? 1.0F / 60.0F : Math.min(0.1F, (float)(now - this.lastFrameNanos) / 1.0E9F);
+            this.lastFrameNanos = now;
+            this.aimAtEntity(mc, this.lockedTarget, partialTick, dt);
+            return;
          }
       }
+
+      this.lastFrameNanos = 0L;
    }
 
    private boolean isHoldingSword(class_310 mc) {
@@ -195,7 +200,7 @@ public class AimAssistModule extends Module {
       return Math.toDegrees(Math.acos(dot));
    }
 
-   private void aimAtEntity(class_310 mc, class_1297 target, float partialTick) {
+   private void aimAtEntity(class_310 mc, class_1297 target, float partialTick, float dt) {
       class_1657 self = mc.field_1724;
       class_243 eye = self.method_5836(partialTick);
       class_243 tEye = this.aimPoint(eye, target);
@@ -207,31 +212,15 @@ public class AimAssistModule extends Module {
       float currentPitch = self.method_36455();
       float newYaw = currentYaw;
       float newPitch = currentPitch;
-      ThreadLocalRandom rng = ThreadLocalRandom.current();
+      boolean smooth = this.smoothAim.get();
       if (this.aimHorizontal.get()) {
-         double n = (double)wrapDegrees((double)(targetYaw - currentYaw));
-         if (this.smoothAim.get()) {
-            if (Math.abs(n) > 0.05) {
-               double compliment = n * (rng.nextDouble((double)this.complimentYaw - 1.47328, (double)this.complimentYaw + 2.48293) / (double)100.0F);
-               double primary = n / ((double)101.0F - rng.nextDouble((double)this.speedYaw.get() - 4.723847, (double)this.speedYaw.get()));
-               newYaw = currentYaw + (float)(compliment + primary);
-            }
-         } else {
-            newYaw = targetYaw;
-         }
+         float n = wrapDegrees((double)(targetYaw - currentYaw));
+         newYaw = smooth ? currentYaw + smoothStep(n, this.speedYaw.get(), dt) : targetYaw;
       }
 
       if (this.aimVertical.get()) {
-         double p = (double)wrapDegrees((double)(targetPitch - currentPitch));
-         if (this.smoothAim.get()) {
-            if (Math.abs(p) > 0.05) {
-               double compliment = p * (rng.nextDouble((double)this.complimentPitch - 1.47328, (double)this.complimentPitch + 2.48293) / (double)100.0F);
-               double primary = p / ((double)101.0F - rng.nextDouble((double)this.speedPitch.get() - 4.723847, (double)this.speedPitch.get()));
-               newPitch = currentPitch + (float)(compliment + primary);
-            }
-         } else {
-            newPitch = targetPitch;
-         }
+         float p = wrapDegrees((double)(targetPitch - currentPitch));
+         newPitch = smooth ? currentPitch + smoothStep(p, this.speedPitch.get(), dt) : targetPitch;
       }
 
       newPitch = Math.max(-90.0F, Math.min(90.0F, newPitch));
@@ -264,6 +253,22 @@ public class AimAssistModule extends Module {
       return new class_243(cx + (nx - cx) * h, cy + (ny - cy) * v, cz + (nz - cz) * h);
    }
 
+   /**
+    * One frame of smooth turning: eases toward the target (exponential, frame-rate independent) and caps the
+    * turn rate, so even a 180 degree turn (e.g. FOV 360 locking onto someone behind you) is a smooth sweep
+    * that never overshoots. speed 5..100 -> response rate speed*0.25 per second, max turn rate speed*8 deg/s.
+    */
+   private static float smoothStep(float delta, float speed, float dt) {
+      if (Math.abs(delta) <= 0.05F) {
+         return 0.0F;
+      }
+
+      float factor = 1.0F - (float)Math.exp(-(double)(speed * 0.25F) * (double)dt);
+      float step = delta * factor;
+      float max = speed * 8.0F * dt;
+      return Math.max(-max, Math.min(max, step));
+   }
+
    private static float wrapDegrees(double degrees) {
       degrees %= (double)360.0F;
       if (degrees > (double)180.0F) {
@@ -275,22 +280,5 @@ public class AimAssistModule extends Module {
       }
 
       return (float)degrees;
-   }
-
-   public JsonObject toJson() {
-      JsonObject o = super.toJson();
-      o.addProperty("complimentYaw", this.complimentYaw);
-      o.addProperty("complimentPitch", this.complimentPitch);
-      return o;
-   }
-
-   public void fromJson(JsonObject o) {
-      super.fromJson(o);
-      if (o.has("complimentYaw")) {
-         this.complimentYaw = o.get("complimentYaw").getAsFloat();
-      }
-      if (o.has("complimentPitch")) {
-         this.complimentPitch = o.get("complimentPitch").getAsFloat();
-      }
    }
 }
