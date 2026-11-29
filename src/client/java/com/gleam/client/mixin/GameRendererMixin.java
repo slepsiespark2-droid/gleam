@@ -1,6 +1,6 @@
 package com.gleam.client.mixin;
 
-import com.gleam.client.module.combat.AimAssistModule;
+import com.gleam.client.module.impl.AimAssistModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_757;
@@ -18,7 +18,9 @@ public class GameRendererMixin {
       method = {"method_3192"}
    )
    private void onRenderFrame(class_9779 deltaTracker, boolean renderLevel, CallbackInfo ci) {
-      float partialTick = deltaTracker.method_60637(true);
-      AimAssistModule.getInstance().onRenderFrame(partialTick);
+      AimAssistModule aimAssist = AimAssistModule.getInstance();
+      if (aimAssist != null) {
+         aimAssist.onRenderFrame(deltaTracker.method_60637(true));
+      }
    }
 }

@@ -2,11 +2,12 @@ package com.gleam.client.gui;
 
 import com.gleam.client.config.GleamConfig;
 import com.gleam.client.keybind.GleamKeybindManager;
-import com.gleam.client.module.combat.AimAssistModule;
-import com.gleam.client.module.combat.AutoCrystalModule;
-import com.gleam.client.module.combat.BacktrackModule;
-import com.gleam.client.module.combat.TriggerBotModule;
-import com.gleam.client.module.movement.VelocityModule;
+import com.gleam.client.module.Module;
+import com.gleam.client.module.ModuleManager;
+import com.gleam.client.module.setting.BoolSetting;
+import com.gleam.client.module.setting.ModeSetting;
+import com.gleam.client.module.setting.NumberSetting;
+import com.gleam.client.module.setting.Setting;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -78,7 +79,7 @@ public class GleamClickGui extends class_437 {
 
    public GleamClickGui() {
       super(class_2561.method_43470("Gleam"));
-      this.currentCategory = GleamClickGui.ModernCategory.COMBAT;
+      this.currentCategory = GleamClickGui.ModernCategory.PLAYER;
       this.selectedModule = null;
       this.firstOpen = true;
       this.draggingPanel = false;
@@ -115,117 +116,21 @@ public class GleamClickGui extends class_437 {
          this.animatedScrolls.putIfAbsent(category, 0.0F);
       }
 
-      AimAssistModule aa = AimAssistModule.getInstance();
-      TriggerBotModule tb = TriggerBotModule.getInstance();
-      BacktrackModule bt = BacktrackModule.getInstance();
-      VelocityModule vel = VelocityModule.getInstance();
-      AutoCrystalModule ac = AutoCrystalModule.getInstance();
-      Objects.requireNonNull(aa);
-      Supplier var10003 = aa::isEnabled;
-      Objects.requireNonNull(aa);
-      ModuleEntry aaEntry = new ModuleEntry("Aim Assist", var10003, aa::setEnabled, "Aim assist combat module");
-      Objects.requireNonNull(aa);
-      Supplier var10002 = aa::getFov;
-      Objects.requireNonNull(aa);
-      aaEntry.addSlider("FOV", var10002, aa::setFov, 1.0F, 360.0F);
-      Objects.requireNonNull(aa);
-      var10002 = aa::getAimReach;
-      Objects.requireNonNull(aa);
-      aaEntry.addSlider("Reach", var10002, aa::setAimReach, 1.0F, 20.0F);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isSmoothAim;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Smooth Aim", var10002, aa::setSmoothAim);
-      Objects.requireNonNull(aa);
-      var10002 = aa::getSpeedYaw;
-      Objects.requireNonNull(aa);
-      aaEntry.addSlider("Speed Yaw", var10002, aa::setSpeedYaw, 5.0F, 100.0F);
-      Objects.requireNonNull(aa);
-      var10002 = aa::getSpeedPitch;
-      Objects.requireNonNull(aa);
-      aaEntry.addSlider("Speed Pitch", var10002, aa::setSpeedPitch, 5.0F, 100.0F);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isAimHorizontal;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Horizontal", var10002, aa::setAimHorizontal);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isAimVertical;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Vertical", var10002, aa::setAimVertical);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isTargetPlayers;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Target Players", var10002, aa::setTargetPlayers);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isTargetMobs;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Target Mobs", var10002, aa::setTargetMobs);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isTargetAnimals;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Target Animals", var10002, aa::setTargetAnimals);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isPBot;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Filter Bots", var10002, aa::setPBot);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isOnlyOnClick;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Only On Click", var10002, aa::setOnlyOnClick);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isOnlyOnSword;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Only On Sword", var10002, aa::setOnlyOnSword);
-      Objects.requireNonNull(aa);
-      var10002 = aa::isIgnoreTeam;
-      Objects.requireNonNull(aa);
-      aaEntry.addToggle("Ignore Team", var10002, aa::setIgnoreTeam);
-      ((List)this.modules.get(GleamClickGui.ModernCategory.COMBAT)).add(aaEntry);
-      Objects.requireNonNull(tb);
-      var10003 = tb::isEnabled;
-      Objects.requireNonNull(tb);
-      ModuleEntry tbEntry = new ModuleEntry("TriggerBot", var10003, tb::setEnabled, "Automatically attacks valid targets");
-      tbEntry.addCycle("Target", new String[]{"All", "Player", "Mob", "Animal"}, () -> this.capitalize(tb.getTargetType().name().toLowerCase()), (v) -> tb.setTargetType(TriggerBotModule.TargetType.valueOf(v.toUpperCase())));
-      tbEntry.addCycle("Mode", new String[]{"Normal", "Critical", "Sweep"}, () -> this.capitalize(tb.getAttackMode().name().toLowerCase()), (v) -> tb.setAttackMode(TriggerBotModule.AttackMode.valueOf(v.toUpperCase())));
-      ((List)this.modules.get(GleamClickGui.ModernCategory.COMBAT)).add(tbEntry);
-      Objects.requireNonNull(bt);
-      var10003 = bt::isEnabled;
-      Objects.requireNonNull(bt);
-      ModuleEntry btEntry = new ModuleEntry("Backtrack", var10003, bt::setEnabled, "Latency/backtrack combat utility");
-      btEntry.addCycle("Mode", new String[]{"Latency", "Smart"}, () -> this.capitalize(bt.getMode().name().toLowerCase()), (v) -> bt.setMode(BacktrackModule.Mode.valueOf(v.toUpperCase())));
-      btEntry.addSlider("Latency", () -> (float)bt.getLatencyMs(), (v) -> bt.setLatencyMs(Math.round(v)), 0.0F, 500.0F);
-      btEntry.addSlider("Smart Min", () -> (float)bt.getSmartMinMs(), (v) -> bt.setSmartMinMs(Math.round(v)), 0.0F, 500.0F);
-      btEntry.addSlider("Smart Max", () -> (float)bt.getSmartMaxMs(), (v) -> bt.setSmartMaxMs(Math.round(v)), 0.0F, 500.0F);
-      Objects.requireNonNull(bt);
-      var10002 = bt::getRange;
-      Objects.requireNonNull(bt);
-      btEntry.addSlider("Range", var10002, bt::setRange, 1.0F, 12.0F);
-      Objects.requireNonNull(bt);
-      var10002 = bt::getSmartFov;
-      Objects.requireNonNull(bt);
-      btEntry.addSlider("Smart FOV", var10002, bt::setSmartFov, 1.0F, 120.0F);
-      ((List)this.modules.get(GleamClickGui.ModernCategory.COMBAT)).add(btEntry);
-      Objects.requireNonNull(vel);
-      var10003 = vel::isEnabled;
-      Objects.requireNonNull(vel);
-      ModuleEntry velEntry = new ModuleEntry("Velocity", var10003, vel::setEnabled, "Movement velocity tweaks");
-      velEntry.addCycle("Mode", new String[]{"Jump Reset"}, () -> this.capitalize(vel.getMode().name().toLowerCase().replace('_', ' ')), (v) -> vel.setMode(VelocityModule.Mode.valueOf(v.toUpperCase().replace(' ', '_'))));
-      ((List)this.modules.get(GleamClickGui.ModernCategory.MOVEMENT)).add(velEntry);
-      Objects.requireNonNull(ac);
-      var10003 = ac::isEnabled;
-      Objects.requireNonNull(ac);
-      ModuleEntry acEntry = new ModuleEntry("AutoCrystal", var10003, ac::setEnabled, "Auto crystal/obsidian helper");
-      acEntry.addSlider("Min CPS", () -> (float)ac.getMinCps(), (v) -> ac.setMinCps(Math.round(v)), 1.0F, 100.0F);
-      acEntry.addSlider("Max CPS", () -> (float)ac.getMaxCps(), (v) -> ac.setMaxCps(Math.round(v)), 1.0F, 100.0F);
-      Objects.requireNonNull(ac);
-      var10002 = ac::isAutoObsidian;
-      Objects.requireNonNull(ac);
-      acEntry.addToggle("Auto Obsidian", var10002, ac::setAutoObsidian);
-      Objects.requireNonNull(ac);
-      var10002 = ac::isAutoCrystal;
-      Objects.requireNonNull(ac);
-      acEntry.addToggle("Auto Crystal", var10002, ac::setAutoCrystal);
-      ((List)this.modules.get(GleamClickGui.ModernCategory.PLAYER)).add(acEntry);
+      for(Module module : ModuleManager.all()) {
+         ModuleEntry entry = new ModuleEntry(module.name(), module::isEnabled, module::setEnabled, module.description());
+
+         for(Setting setting : module.settings()) {
+            if (setting instanceof BoolSetting b) {
+               entry.addToggle(b.name(), b::get, b::set);
+            } else if (setting instanceof NumberSetting n) {
+               entry.addSlider(n.name(), n::get, n::set, n.min(), n.max());
+            } else if (setting instanceof ModeSetting m) {
+               entry.addCycle(m.name(), m.options(), m::get, m::set);
+            }
+         }
+
+         ((List)this.modules.get(GleamClickGui.ModernCategory.valueOf(module.category().name()))).add(entry);
+      }
    }
 
    public void method_25394(class_332 g, int mx, int my, float partialTick) {

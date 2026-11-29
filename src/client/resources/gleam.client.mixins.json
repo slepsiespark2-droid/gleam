@@ -3,15 +3,9 @@
 	"package": "com.gleam.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"BacktrackPacketMixin",
-		"GameRendererMixin",
-		"LivingEntityMixin",
-		"TitleScreenMixin"
+		"GameRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
 	}
 }
