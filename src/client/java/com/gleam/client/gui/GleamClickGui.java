@@ -129,7 +129,7 @@ public class GleamClickGui extends class_437 {
             }
          }
 
-         ((List)this.modules.get(GleamClickGui.ModernCategory.valueOf(module.category().name()))).add(entry);
+         ((List<ModuleEntry>)this.modules.get(GleamClickGui.ModernCategory.valueOf(module.category().name()))).add(entry);
       }
    }
 
@@ -196,7 +196,7 @@ public class GleamClickGui extends class_437 {
       int targetScroll = this.clampInt((Integer)this.scrolls.getOrDefault(this.currentCategory, 0), 0, max);
       this.scrolls.put(this.currentCategory, targetScroll);
       int visualScroll = Math.round(this.smoothScroll(this.currentCategory));
-      List<ModuleEntry> list = (List)this.modules.get(this.currentCategory);
+      List<ModuleEntry> list = (List<ModuleEntry>)this.modules.get(this.currentCategory);
       int cursorY = y - visualScroll;
       g.method_44379(x, y, x + w, viewBottom);
 
@@ -429,7 +429,7 @@ public class GleamClickGui extends class_437 {
                } else {
                   int cursorY = y - Math.round((Float)this.animatedScrolls.getOrDefault(this.currentCategory, (float)(Integer)this.scrolls.getOrDefault(this.currentCategory, 0)));
 
-                  for(ModuleEntry entry : (List)this.modules.get(this.currentCategory)) {
+                  for(ModuleEntry entry : (List<ModuleEntry>)this.modules.get(this.currentCategory)) {
                      if (this.isHover(mx, my, x, cursorY, w, 35)) {
                         if (button == 0) {
                            entry.setEnabled.accept(!(Boolean)entry.enabled.get());
@@ -466,7 +466,7 @@ public class GleamClickGui extends class_437 {
          } else {
             int cursorY = y - Math.round((Float)this.animatedScrolls.getOrDefault(this.currentCategory, (float)(Integer)this.scrolls.getOrDefault(this.currentCategory, 0)));
 
-            for(ModuleEntry entry : (List)this.modules.get(this.currentCategory)) {
+            for(ModuleEntry entry : (List<ModuleEntry>)this.modules.get(this.currentCategory)) {
                cursorY += 35;
                if (this.selectedModule == entry) {
                   int boxY = cursorY + 6;
@@ -704,7 +704,7 @@ public class GleamClickGui extends class_437 {
    }
 
    private int maxModuleScroll() {
-      List<ModuleEntry> list = (List)this.modules.get(this.currentCategory);
+      List<ModuleEntry> list = (List<ModuleEntry>)this.modules.get(this.currentCategory);
       int content = 0;
       if (list != null) {
          for(ModuleEntry entry : list) {
