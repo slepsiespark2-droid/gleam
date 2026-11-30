@@ -34,6 +34,7 @@ public class TriggerBotModule extends Module {
    private final BoolSetting slotRestriction = add(new BoolSetting("Slot Restriction", false));
    private final NumberSetting restrictedSlot = add(new NumberSetting("Attack Slot", 1.0F, 1.0F, 9.0F));
    private final NumberSetting cooldownThreshold = add(new NumberSetting("Cooldown %", 100.0F, 0.0F, 100.0F));
+   private final NumberSetting critCooldown = add(new NumberSetting("Crit Cooldown", 100.0F, 0.0F, 100.0F));
    private final BoolSetting randomization = add(new BoolSetting("Randomization", false));
    private final NumberSetting randomDelayMs = add(new NumberSetting("Random Delay (ms)", 4.0F, 0.0F, 100.0F));
    private final BoolSetting ignoreFriends = add(new BoolSetting("Ignore Friends", true));
@@ -93,7 +94,8 @@ public class TriggerBotModule extends Module {
                   return;
                }
 
-               double threshold = (double)this.cooldownThreshold.get() / (double)100.0F;
+               // Holding space (jump key) uses Crit Cooldown instead of Cooldown %.
+               double threshold = (double)(this.mc.field_1690.field_1903.method_1434() ? this.critCooldown.get() : this.cooldownThreshold.get()) / (double)100.0F;
                if ((double)this.mc.field_1724.method_7261(0.5F) < threshold) {
                   return;
                }
