@@ -78,6 +78,10 @@ public abstract class Module implements GleamConfig.ConfigSerializable {
    public void onTick(class_310 mc) {
    }
 
+   /** Runs every rendered frame (main thread) while enabled and in a world; lower latency than onTick. */
+   public void onFrame(class_310 mc) {
+   }
+
    public JsonObject toJson() {
       JsonObject json = new JsonObject();
       json.addProperty("enabled", this.enabled);

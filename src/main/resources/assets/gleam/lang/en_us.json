@@ -2,5 +2,6 @@
   "key.categories.gleam": "Gleam",
   "key.gleam.open_gui": "Open ClickGUI",
   "key.gleam.toggle_fullbright": "Toggle Fullbright",
-  "key.gleam.toggle_aimassist": "Toggle Aim Assist"
+  "key.gleam.toggle_aimassist": "Toggle Aim Assist",
+  "key.gleam.toggle_triggerbot": "Toggle TriggerBot"
 }

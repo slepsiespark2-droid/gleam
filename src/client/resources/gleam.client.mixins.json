@@ -3,7 +3,8 @@
 	"package": "com.gleam.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"GameRendererMixin"
+		"GameRendererMixin",
+		"KeyBindingAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

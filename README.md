@@ -21,3 +21,8 @@ Copy `FullbrightModule`, add settings with `add(new BoolSetting/NumberSetting/Mo
 
 ## Unverified
 Not compiled. The five intermediary names in `FullbrightModule` are from memory (listed in its header comment).
+
+## Added
+- `module/impl/TriggerBotModule` (Combat): crit prio, only on LMB, ignore shields, only weapons, slot restriction, cooldown %, randomization, ignore friends. Runs per frame via `Module.onFrame`.
+- `friend/FriendManager` + `/friend add|remove|list <name>`: name-based friend list (`config/gleam/friends.json`) used by Ignore Friends.
+- `mixin/KeyBindingAccessor`: lets TriggerBot queue an attack click.
