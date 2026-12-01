@@ -8,7 +8,6 @@ ClickGUI came from the decompiled jar; `build.gradle` maps against intermediary 
 - `config/GleamConfig`, `keybind/GleamKeybindManager`: the two classes the ClickGUI needs (save/load configs, keybinds)
 - `module/`: small module framework (`Module`, `ModuleManager`, `setting/*`)
 - `module/impl/FullbrightModule`: client-side Night Vision
-- `module/impl/SprintModule` (Movement): auto sprint
 - `module/impl/AimAssistModule` + `mixin/GameRendererMixin`: ported from the original Gleam (Combat tab)
 
 Right Shift opens the ClickGUI. Every module gets a toggle keybind (unbound by default; middle-click a module in the GUI to bind).
