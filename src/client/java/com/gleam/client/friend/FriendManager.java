@@ -21,7 +21,7 @@ import net.fabricmc.loader.api.FabricLoader;
 @Environment(EnvType.CLIENT)
 public class FriendManager {
    private static final FriendManager INSTANCE = new FriendManager();
-   private final Map<UUID, Friend> friends = new ConcurrentHashMap();
+   private final Map<UUID, Friend> friends = new ConcurrentHashMap<>();
    private final Gson gson = (new GsonBuilder()).setPrettyPrinting().create();
    private final File friendsFile;
 
@@ -55,7 +55,7 @@ public class FriendManager {
    }
 
    public void removeFriend(String name) {
-      Friend toRemove = (Friend)this.friends.values().stream().filter((f) -> f.getName().equalsIgnoreCase(name)).findFirst().orElse((Object)null);
+      Friend toRemove = this.friends.values().stream().filter((f) -> f.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
       if (toRemove != null) {
          this.friends.remove(toRemove.getUuid());
          this.save();
@@ -76,7 +76,7 @@ public class FriendManager {
    }
 
    public Friend getFriend(String name) {
-      return (Friend)this.friends.values().stream().filter((f) -> f.getName().equalsIgnoreCase(name)).findFirst().orElse((Object)null);
+      return this.friends.values().stream().filter((f) -> f.getName().equalsIgnoreCase(name)).findFirst().orElse(null);
    }
 
    public List<Friend> getFriends() {
