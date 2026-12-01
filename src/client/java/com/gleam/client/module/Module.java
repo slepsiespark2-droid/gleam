@@ -82,10 +82,6 @@ public abstract class Module implements GleamConfig.ConfigSerializable {
    public void onFrame(class_310 mc) {
    }
 
-   /** Runs about every 1 ms on a background timer thread (like cyemer's onMs). Keep it light; do not touch GUI state. */
-   public void onMs() {
-   }
-
    public JsonObject toJson() {
       JsonObject json = new JsonObject();
       json.addProperty("enabled", this.enabled);

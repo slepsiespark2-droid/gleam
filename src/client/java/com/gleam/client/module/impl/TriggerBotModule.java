@@ -51,7 +51,7 @@ public class TriggerBotModule extends Module {
       super("triggerbot", "TriggerBot", "Automatically attacks when looking at an entity", ModuleCategory.COMBAT);
    }
 
-   public void onMs() {
+   public void onFrame(class_310 mcIgnored) {
       if (this.mc.field_1724 != null && this.mc.field_1687 != null && this.mc.field_1755 == null) {
          class_239 hitResult = this.mc.field_1765;
          if (hitResult instanceof class_3966) {
