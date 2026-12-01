@@ -6,7 +6,7 @@ import net.minecraft.class_304;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Exposes KeyBinding.timesPressed (field_1661) so a module can queue a click the game will consume next tick. */
+/** Ported from Cyemer. field_1661 = KeyBinding.timesPressed (intermediary, since this project maps against intermediary). */
 @Environment(EnvType.CLIENT)
 @Mixin({class_304.class})
 public interface KeyBindingAccessor {

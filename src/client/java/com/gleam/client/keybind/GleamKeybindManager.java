@@ -30,6 +30,11 @@ public final class GleamKeybindManager {
       if (!initialized) {
          initialized = true;
          register("Open GUI", "key.gleam.open_gui", 344, GleamKeybindManager::openClickGui);
+         register("Friend (TriggerBot)", "key.gleam.toggle_friend", 71, () -> {
+            if (class_310.method_1551().field_1755 == null) {
+               com.gleam.client.friend.FriendHelper.toggleTargetedPlayer();
+            }
+         });
          for(Module module : ModuleManager.all()) {
             registerToggle(module.name(), "key.gleam.toggle_" + module.id(), module::isEnabled, module::setEnabled);
          }

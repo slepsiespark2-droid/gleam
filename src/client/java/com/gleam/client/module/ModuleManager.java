@@ -21,8 +21,8 @@ public final class ModuleManager {
    /** Register every module here; this also hooks it into the config system. */
    public static void init() {
       register(new AimAssistModule());
-      register(new TriggerBotModule());
       register(new FullbrightModule());
+      register(new TriggerBotModule());
    }
 
    private static void register(Module module) {
@@ -32,17 +32,6 @@ public final class ModuleManager {
 
    public static List<Module> all() {
       return Collections.unmodifiableList(MODULES);
-   }
-
-   public static void frame(class_310 mc) {
-      if (mc.field_1724 == null || mc.field_1687 == null) {
-         return;
-      }
-      for(Module m : MODULES) {
-         if (m.isEnabled()) {
-            m.onFrame(mc);
-         }
-      }
    }
 
    public static void tick(class_310 mc) {

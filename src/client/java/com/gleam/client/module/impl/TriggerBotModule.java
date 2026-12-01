@@ -23,9 +23,13 @@ import net.minecraft.class_3966;
 import net.minecraft.class_9334;
 import net.minecraft.class_9362;
 
+/**
+ * TriggerBot, ported from Cyemer (com.slither.cyemer...combat.TriggerBot). Logic is unchanged; only the module API
+ * differs. Cyemer ran onMs() from a 1 ms timer thread; here it runs from Gleam's client tick (onTick).
+ * Intermediary names are copied straight from the decompiled Cyemer 1.21.1 source.
+ */
 @Environment(EnvType.CLIENT)
 public class TriggerBotModule extends Module {
-   private final class_310 mc = class_310.method_1551();
    private final BoolSetting critPrio = add(new BoolSetting("Crit Prio", true));
    private final BoolSetting onlyOnLmb = add(new BoolSetting("Only on LMB", false));
    private final BoolSetting ignoreShields = add(new BoolSetting("Ignore Shields", false));
@@ -34,7 +38,6 @@ public class TriggerBotModule extends Module {
    private final BoolSetting slotRestriction = add(new BoolSetting("Slot Restriction", false));
    private final NumberSetting restrictedSlot = add(new NumberSetting("Attack Slot", 1.0F, 1.0F, 9.0F));
    private final NumberSetting cooldownThreshold = add(new NumberSetting("Cooldown %", 100.0F, 0.0F, 100.0F));
-   private boolean hitThisJump = false;
    private final NumberSetting critCooldown = add(new NumberSetting("Crit Cooldown", 100.0F, 0.0F, 100.0F));
    private final BoolSetting randomization = add(new BoolSetting("Randomization", false));
    private final NumberSetting randomDelayMs = add(new NumberSetting("Random Delay (ms)", 4.0F, 0.0F, 100.0F));
@@ -46,12 +49,18 @@ public class TriggerBotModule extends Module {
    private int lastAttackServerTick = -1;
    private final Random random = new Random();
    private long nextAttackTime = 0L;
+   private class_310 mc;
 
    public TriggerBotModule() {
       super("triggerbot", "TriggerBot", "Automatically attacks when looking at an entity", ModuleCategory.COMBAT);
    }
 
-   public void onFrame(class_310 mcIgnored) {
+   public void onTick(class_310 client) {
+      this.mc = client;
+      this.onMs();
+   }
+
+   public void onMs() {
       if (this.mc.field_1724 != null && this.mc.field_1687 != null && this.mc.field_1755 == null) {
          class_239 hitResult = this.mc.field_1765;
          if (hitResult instanceof class_3966) {
@@ -66,7 +75,7 @@ public class TriggerBotModule extends Module {
 
                if (this.ignoreFriends.get() && target instanceof class_1657) {
                   class_1657 player = (class_1657)target;
-                  if (FriendManager.getInstance().isFriend(player.method_7334().getName())) {
+                  if (FriendManager.getInstance().isFriend(player.method_5667())) {
                      this.resetCritState();
                      return;
                   }
@@ -84,7 +93,7 @@ public class TriggerBotModule extends Module {
 
                if (this.slotRestriction.get()) {
                   int selectedSlot = this.mc.field_1724.method_31548().field_7545 + 1;
-                  if ((double)selectedSlot != (double)this.restrictedSlot.get()) {
+                  if ((double)selectedSlot != (double)Math.round(this.restrictedSlot.get())) {
                      this.resetCritState();
                      return;
                   }
@@ -95,23 +104,9 @@ public class TriggerBotModule extends Module {
                   return;
                }
 
-               boolean jumpHeld = this.mc.field_1690.field_1903.method_1434();
-               if (jumpHeld) {
-                  // Space held: only hit while airborne, and at most once per jump (no ground hits at low cooldown).
-                  if (this.mc.field_1724.method_24828()) {
-                     this.hitThisJump = false;
-                     return;
-                  }
-
-                  if (this.hitThisJump) {
-                     return;
-                  }
-               } else {
-                  this.hitThisJump = false;
-               }
-
-               // Holding space (jump key) uses Crit Cooldown instead of Cooldown %.
-               double threshold = (double)(jumpHeld ? this.critCooldown.get() : this.cooldownThreshold.get()) / (double)100.0F;
+               // Crit Cooldown: a copy of the Cooldown % slider that is used instead of it while Space (jump) is held.
+               float cooldownSetting = this.mc.field_1690.field_1903.method_1434() ? this.critCooldown.get() : this.cooldownThreshold.get();
+               double threshold = (double)cooldownSetting / (double)100.0F;
                if ((double)this.mc.field_1724.method_7261(0.5F) < threshold) {
                   return;
                }
@@ -128,10 +123,6 @@ public class TriggerBotModule extends Module {
                }
 
                this.executeAttack();
-               if (jumpHeld) {
-                  this.hitThisJump = true;
-               }
-
                return;
             }
          }
@@ -156,7 +147,7 @@ public class TriggerBotModule extends Module {
 
    private void generateRandomDelay() {
       if (this.randomization.get()) {
-         int maxDelay = (int)(double)this.randomDelayMs.get();
+         int maxDelay = (int)this.randomDelayMs.get();
          int randomDelay = this.random.nextInt(maxDelay * 2 + 1) - maxDelay;
          this.nextAttackTime = System.currentTimeMillis() + (long)randomDelay;
       }
@@ -240,7 +231,8 @@ public class TriggerBotModule extends Module {
 
    }
 
-   protected void onDisable(class_310 mcIgnored) {
+   protected void onDisable(class_310 client) {
+      this.mc = client;
       this.stopMining();
       this.resetCritState();
    }
