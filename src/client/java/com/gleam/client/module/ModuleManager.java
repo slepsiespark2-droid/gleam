@@ -6,6 +6,7 @@ import com.gleam.client.module.impl.AutoMaceModule;
 import com.gleam.client.module.impl.ElytraSwapModule;
 import com.gleam.client.module.impl.PearlCatchModule;
 import com.gleam.client.module.impl.FullbrightModule;
+import com.gleam.client.module.impl.OreEspModule;
 import com.gleam.client.module.impl.TriggerBotModule;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,6 +32,7 @@ public final class ModuleManager {
       register(new AutoMaceModule());
       register(new PearlCatchModule());
       register(new ElytraSwapModule());
+      register(new OreEspModule());
    }
 
    private static void register(Module module) {
