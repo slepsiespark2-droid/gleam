@@ -51,7 +51,7 @@ public class PearlCatchModule extends Module {
 
    public PearlCatchModule() {
       super("pearlcatch", "PearlCatch", "BETA ASF.", ModuleCategory.MOVEMENT);
-      this.currentState = PearlCatch.State.IDLE;
+      this.currentState = PearlCatchModule.State.IDLE;
       this.originalSlot = -1;
       this.pearlThrowTick = 0;
       this.executionTimer = 0;
@@ -67,7 +67,7 @@ public class PearlCatchModule extends Module {
       if (this.mc.field_1724 == null) {
          this.toggle();
       } else if (this.hasItem(class_1802.field_8634) && this.hasItem(class_1802.field_49098)) {
-         this.currentState = PearlCatch.State.THROWING_PEARL;
+         this.currentState = PearlCatchModule.State.THROWING_PEARL;
          this.originalSlot = this.mc.field_1724.method_31548().field_7545;
          this.predictedPearlPath.clear();
          this.renderIntercept = null;
@@ -88,7 +88,7 @@ public class PearlCatchModule extends Module {
       }
 
       RotationManager.stop(this);
-      this.currentState = PearlCatch.State.IDLE;
+      this.currentState = PearlCatchModule.State.IDLE;
       this.renderIntercept = null;
       this.renderAim = null;
    }
@@ -120,10 +120,10 @@ public class PearlCatchModule extends Module {
          this.pearlStartVel = throwDirection.method_1021((double)1.5F).method_1019(inheritedVelocity);
          this.simulateProjectile(this.pearlStartPos, this.pearlStartVel, 0.99, 0.03, (double)0.0F, this.predictedPearlPath);
          if (!this.predictedPearlPath.isEmpty() && this.isInterceptPossible()) {
-            this.currentState = PearlCatch.State.TRACKING;
+            this.currentState = PearlCatchModule.State.TRACKING;
             this.pearlThrowTick = this.mc.field_1724.field_6012;
          } else {
-            this.currentState = PearlCatch.State.NORMAL_THROW;
+            this.currentState = PearlCatchModule.State.NORMAL_THROW;
             this.executionTimer = 0;
          }
       }
@@ -145,11 +145,11 @@ public class PearlCatchModule extends Module {
       int ticksSinceThrow = this.mc.field_1724.field_6012 - this.pearlThrowTick;
       if (ticksSinceThrow >= this.predictedPearlPath.size() - 5) {
          RotationManager.clearTarget(this);
-         this.currentState = PearlCatch.State.RESETTING;
+         this.currentState = PearlCatchModule.State.RESETTING;
       } else if (ticksSinceThrow >= 1) {
          if (ticksSinceThrow > 60) {
             RotationManager.clearTarget(this);
-            this.currentState = PearlCatch.State.RESETTING;
+            this.currentState = PearlCatchModule.State.RESETTING;
          } else {
             SolverResult result = this.solveIntercept(ticksSinceThrow);
             if (result != null) {
@@ -160,7 +160,7 @@ public class PearlCatchModule extends Module {
                   int windSlot = this.findItemSlot(class_1802.field_49098);
                   if (windSlot != -1) {
                      this.mc.field_1724.method_31548().field_7545 = windSlot;
-                     this.currentState = PearlCatch.State.EXECUTING_CATCH;
+                     this.currentState = PearlCatchModule.State.EXECUTING_CATCH;
                      this.executionTimer = 0;
                   }
                }
@@ -177,14 +177,14 @@ public class PearlCatchModule extends Module {
       int windSlot = this.findItemSlot(class_1802.field_49098);
       if (windSlot == -1) {
          RotationManager.clearTarget(this);
-         this.currentState = PearlCatch.State.RESETTING;
+         this.currentState = PearlCatchModule.State.RESETTING;
       } else {
          this.mc.field_1724.method_31548().field_7545 = windSlot;
          this.mc.field_1690.field_1904.method_23481(true);
          ++this.executionTimer;
          if (this.executionTimer > 3) {
             RotationManager.clearTarget(this);
-            this.currentState = PearlCatch.State.RESETTING;
+            this.currentState = PearlCatchModule.State.RESETTING;
          }
 
       }
