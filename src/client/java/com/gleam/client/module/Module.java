@@ -9,6 +9,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_310;
+import net.minecraft.class_332;
+import net.minecraft.class_4587;
 
 /** Base class for modules. Settings added with add(...) appear in the ClickGUI and are saved in configs. */
 @Environment(EnvType.CLIENT)
@@ -76,6 +78,14 @@ public abstract class Module implements GleamConfig.ConfigSerializable {
 
    /** Runs every client tick (in a world) while enabled. */
    public void onTick(class_310 mc) {
+   }
+
+   /** HUD render pass (every frame, in a world, while enabled). Ported hook from Cyemer. */
+   public void onRender(class_332 context, float tickDelta) {
+   }
+
+   /** World render pass after entities (every frame, while enabled). Ported hook from Cyemer. */
+   public void onWorldRender(class_4587 matrices, float tickDelta) {
    }
 
    public JsonObject toJson() {
